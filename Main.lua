@@ -217,7 +217,8 @@ for index, name in ipairs(Tabs) do
     local Page = CreatePage(name)
 
     local Button = Create("TextButton", {
-        Size = UDim2.new(1, 0, 0, 38),
+    Name = name,
+    Size = UDim2.new(1, 0, 0, 38),
         BackgroundColor3 = Theme.Panel,
         Text = "   " .. name,
         TextColor3 = Theme.Text,
