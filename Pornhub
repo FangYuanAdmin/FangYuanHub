@@ -1,0 +1,239 @@
+
+--========================================
+-- PORNHUB HUD | BLACK x ORANGE
+-- Roblox Studio - LocalScript
+--========================================
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- ADMIN AUTHORIZATION
+local ADMINS = {
+    [123456789] = true -- Replace with your UserId
+}
+
+if not ADMINS[LocalPlayer.UserId] then
+    return
+end
+
+local ORANGE = Color3.fromRGB(255,115,0)
+local BLACK = Color3.fromRGB(15,15,15)
+local DARK = Color3.fromRGB(30,30,30)
+local WHITE = Color3.fromRGB(255,255,255)
+
+local ESP_ENABLED = false
+local LAG_ENABLED = false
+local ESP_OBJECTS = {}
+local oldSettings = {}
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "PORNHUB_HUD"
+gui.ResetOnSpawn = false
+gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+local main = Instance.new("Frame")
+main.Size = UDim2.fromOffset(280,290)
+main.Position = UDim2.new(0.5,-140,0.5,-145)
+main.BackgroundColor3 = BLACK
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+main.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0,12)
+corner.Parent = main
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = ORANGE
+stroke.Thickness = 2
+stroke.Parent = main
+
+-- TITLE
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,55)
+title.BackgroundTransparency = 1
+title.Text = "✦ PORNHUB HUD ✦"
+title.TextColor3 = ORANGE
+title.Font = Enum.Font.GothamBlack
+title.TextSize = 22
+title.Parent = main
+
+-- BUTTON CREATOR
+local function createButton(text,y)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0.85,0,0,42)
+    button.Position = UDim2.new(0.075,0,0,y)
+    button.BackgroundColor3 = DARK
+    button.TextColor3 = WHITE
+    button.TextSize = 14
+    button.Font = Enum.Font.GothamBold
+    button.Text = text
+    button.Parent = main
+
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0,8)
+    c.Parent = button
+
+    local s = Instance.new("UIStroke")
+    s.Color = ORANGE
+    s.Thickness = 1
+    s.Parent = button
+
+    return button
+end
+
+-- ESP
+local function removeESP(player)
+    local data = ESP_OBJECTS[player]
+    if data then
+        for _,obj in pairs(data) do
+            obj:Destroy()
+        end
+        ESP_OBJECTS[player] = nil
+    end
+end
+
+local function addESP(player)
+    if player == LocalPlayer or not ESP_ENABLED then
+        return
+    end
+
+    removeESP(player)
+
+    local character = player.Character
+    if not character then return end
+
+    local highlight = Instance.new("Highlight")
+    highlight.FillColor = ORANGE
+    highlight.OutlineColor = WHITE
+    highlight.FillTransparency = 0.65
+    highlight.Adornee = character
+    highlight.Parent = character
+
+    local head = character:FindFirstChild("Head")
+    local billboard
+
+    if head then
+        billboard = Instance.new("BillboardGui")
+        billboard.Size = UDim2.fromOffset(150,35)
+        billboard.StudsOffset = Vector3.new(0,2.5,0)
+        billboard.AlwaysOnTop = true
+        billboard.Adornee = head
+        billboard.Parent = gui
+
+        local label = Instance.new("TextLabel")
+        label.Size = UDim2.fromScale(1,1)
+        label.BackgroundTransparency = 1
+        label.Text = player.DisplayName
+        label.TextColor3 = ORANGE
+        label.TextStrokeTransparency = 0.2
+        label.TextScaled = true
+        label.Font = Enum.Font.GothamBold
+        label.Parent = billboard
+    end
+
+    ESP_OBJECTS[player] = {highlight,billboard}
+end
+
+local function refreshESP()
+    for _,player in ipairs(Players:GetPlayers()) do
+        if ESP_ENABLED then
+            addESP(player)
+        else
+            removeESP(player)
+        end
+    end
+end
+
+local espButton = createButton("ESP PLAYER : OFF",75)
+
+espButton.MouseButton1Click:Connect(function()
+    ESP_ENABLED = not ESP_ENABLED
+    espButton.Text = ESP_ENABLED and
+        "ESP PLAYER : ON" or "ESP PLAYER : OFF"
+    refreshESP()
+end)
+
+-- PLAYER EVENTS
+local function setupPlayer(player)
+    if player == LocalPlayer then return end
+
+    player.CharacterAdded:Connect(function()
+        task.wait(1)
+        if ESP_ENABLED then
+            addESP(player)
+        end
+    end)
+end
+
+Players.PlayerAdded:Connect(setupPlayer)
+
+Players.PlayerRemoving:Connect(function(player)
+    removeESP(player)
+end)
+
+for _,player in ipairs(Players:GetPlayers()) do
+    setupPlayer(player)
+end
+
+-- FIX LAG
+local lagButton = createButton("FIX LAG : OFF",130)
+
+lagButton.MouseButton1Click:Connect(function()
+    LAG_ENABLED = not LAG_ENABLED
+
+    if LAG_ENABLED then
+        for _,obj in ipairs(workspace:GetDescendants()) do
+            if obj:IsA("ParticleEmitter")
+            or obj:IsA("Trail")
+            or obj:IsA("Beam") then
+
+                oldSettings[obj] = obj.Enabled
+                obj.Enabled = false
+            end
+        end
+
+        lagButton.Text = "FIX LAG : ON"
+    else
+        for obj,enabled in pairs(oldSettings) do
+            if obj and obj.Parent then
+                obj.Enabled = enabled
+            end
+        end
+
+        table.clear(oldSettings)
+        lagButton.Text = "FIX LAG : OFF"
+    end
+end)
+
+-- MINIMIZE
+local closeButton = createButton("MINIMIZE MENU",185)
+
+local reopen = Instance.new("TextButton")
+reopen.Size = UDim2.fromOffset(120,42)
+reopen.Position = UDim2.new(0,15,0.5,0)
+reopen.BackgroundColor3 = ORANGE
+reopen.TextColor3 = BLACK
+reopen.Text = "PORNHUB HUD"
+reopen.Font = Enum.Font.GothamBlack
+reopen.TextSize = 14
+reopen.Visible = false
+reopen.Parent = gui
+
+local rc = Instance.new("UICorner")
+rc.CornerRadius = UDim.new(0,8)
+rc.Parent = reopen
+
+closeButton.MouseButton1Click:Connect(function()
+    main.Visible = false
+    reopen.Visible = true
+end)
+
+reopen.MouseButton1Click:Connect(function()
+    main.Visible = true
+    reopen.Visible = false
+end)
+
+print("PORNHUB HUD loaded!")
