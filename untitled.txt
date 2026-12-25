@@ -1,0 +1,759 @@
+--==================================================
+-- ALTER HUB v4.0
+-- Roblox Studio - LocalScript
+-- Place: StarterPlayer > StarterPlayerScripts
+--==================================================
+
+--==================================================
+-- CONFIGURATION
+--==================================================
+
+local Config = {
+    Name = "ALTER HUB",
+    Version = "4.0",
+
+    Icon = "rbxassetid://138181050728971",
+
+    ToggleSize = 60,
+
+    WindowWidth = 500,
+    WindowHeight = 420,
+
+    SlotCount = 15,
+}
+
+--==================================================
+-- SERVICES
+--==================================================
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+--==================================================
+-- CLEAN OLD GUI
+--==================================================
+
+local OldGui = PlayerGui:FindFirstChild("AlterHub")
+
+if OldGui then
+    OldGui:Destroy()
+end
+
+--==================================================
+-- COLORS
+--==================================================
+
+local Background = Color3.fromRGB(15, 15, 19)
+local Panel = Color3.fromRGB(23, 23, 29)
+local PanelLight = Color3.fromRGB(31, 31, 38)
+
+local Gold = Color3.fromRGB(212, 175, 55)
+local LightGold = Color3.fromRGB(255, 224, 130)
+
+local White = Color3.fromRGB(245, 245, 245)
+local Gray = Color3.fromRGB(145, 145, 155)
+
+local Green = Color3.fromRGB(80, 200, 120)
+
+--==================================================
+-- STATE
+--==================================================
+
+local MainVisible = true
+local IsDestroyed = false
+
+local Connections = {}
+local RunningModules = {}
+
+--==================================================
+-- DATABASE
+--==================================================
+
+local Database = {
+    {
+        Name = "Black Hub”
+loadstring(game:HttpGet("https://auradt.site/script=blackhub"))()
+    }
+}
+
+for i = 2, Config.SlotCount do
+    table.insert(Database, {
+        Name = string.format("Script Slot %02d", i),
+        Module = nil,
+    })
+end
+
+--==================================================
+-- LOCAL MODULES
+--==================================================
+-- Chỉ đặt các module Luau nội bộ đã kiểm tra tại đây.
+-- Không tải mã từ URL bên ngoài.
+
+local Modules = {
+
+    -- Ví dụ module nội bộ:
+    Example = function()
+        print("[Alter Hub] Example module started.")
+
+        local stopped = false
+
+        return function()
+            if stopped then
+                return
+            end
+
+            stopped = true
+            print("[Alter Hub] Example module stopped.")
+        end
+    end,
+
+}
+
+--==================================================
+-- CONNECTION MANAGER
+--==================================================
+
+local function TrackConnection(connection)
+    table.insert(Connections, connection)
+    return connection
+end
+
+--==================================================
+-- GUI HELPERS
+--==================================================
+
+local function Corner(parent, radius)
+    local object = Instance.new("UICorner")
+    object.CornerRadius = UDim.new(0, radius or 8)
+    object.Parent = parent
+
+    return object
+end
+
+local function Stroke(parent, color, thickness)
+    local object = Instance.new("UIStroke")
+
+    object.Color = color or Gold
+    object.Thickness = thickness or 1
+    object.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+    object.Parent = parent
+
+    return object
+end
+
+local function CreateTween(object, properties, duration)
+    local tween = TweenService:Create(
+        object,
+        TweenInfo.new(
+            duration or 0.2,
+            Enum.EasingStyle.Quart,
+            Enum.EasingDirection.Out
+        ),
+        properties
+    )
+
+    tween:Play()
+
+    return tween
+end
+
+--==================================================
+-- SCREEN GUI
+--==================================================
+
+local GUI = Instance.new("ScreenGui")
+
+GUI.Name = "AlterHub"
+GUI.ResetOnSpawn = false
+GUI.IgnoreGuiInset = true
+GUI.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+GUI.Parent = PlayerGui
+
+--==================================================
+-- FLOATING BUTTON
+--==================================================
+
+local Toggle = Instance.new("ImageButton")
+
+Toggle.Name = "AlterHubToggle"
+
+Toggle.Size = UDim2.fromOffset(
+    Config.ToggleSize,
+    Config.ToggleSize
+)
+
+Toggle.Position = UDim2.new(
+    0,
+    20,
+    0.5,
+    -30
+)
+
+Toggle.BackgroundColor3 = Background
+Toggle.BackgroundTransparency = 0
+
+Toggle.Image = Config.Icon
+Toggle.ImageColor3 = Color3.fromRGB(255, 255, 255)
+Toggle.ImageTransparency = 0
+Toggle.ScaleType = Enum.ScaleType.Fit
+
+Toggle.AutoButtonColor = false
+Toggle.ClipsDescendants = true
+Toggle.ZIndex = 20
+
+Toggle.Parent = GUI
+
+Corner(Toggle, 16)
+Stroke(Toggle, Gold, 2.5)
+
+--==================================================
+-- MAIN WINDOW
+--==================================================
+
+local Main = Instance.new("Frame")
+
+Main.Name = "MainWindow"
+
+Main.Size = UDim2.fromOffset(
+    Config.WindowWidth,
+    Config.WindowHeight
+)
+
+Main.Position = UDim2.new(0.5, -250, 0.5, -210)
+
+Main.BackgroundColor3 = Background
+Main.BorderSizePixel = 0
+
+Main.Visible = true
+Main.Parent = GUI
+
+Corner(Main, 12)
+Stroke(Main, Gold, 2)
+
+--==================================================
+-- HEADER
+--==================================================
+
+local Header = Instance.new("Frame")
+
+Header.Name = "Header"
+Header.Size = UDim2.new(1, 0, 0, 58)
+
+Header.BackgroundColor3 = Panel
+Header.BorderSizePixel = 0
+
+Header.Parent = Main
+
+Corner(Header, 10)
+
+local HeaderTitle = Instance.new("TextLabel")
+
+HeaderTitle.Size = UDim2.new(1, -100, 1, 0)
+HeaderTitle.Position = UDim2.fromOffset(18, 0)
+
+HeaderTitle.BackgroundTransparency = 1
+
+HeaderTitle.Text = Config.Name
+HeaderTitle.TextColor3 = LightGold
+
+HeaderTitle.TextSize = 21
+HeaderTitle.Font = Enum.Font.GothamBlack
+
+HeaderTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+HeaderTitle.Parent = Header
+
+local Version = Instance.new("TextLabel")
+
+Version.Size = UDim2.fromOffset(65, 22)
+Version.Position = UDim2.new(1, -130, 0.5, -11)
+
+Version.BackgroundColor3 = PanelLight
+
+Version.Text = "v" .. Config.Version
+Version.TextColor3 = Gold
+
+Version.TextSize = 11
+Version.Font = Enum.Font.GothamBold
+
+Version.Parent = Header
+
+Corner(Version, 6)
+
+--==================================================
+-- CLOSE BUTTON
+--==================================================
+
+local CloseButton = Instance.new("TextButton")
+
+CloseButton.Name = "CloseButton"
+
+CloseButton.Size = UDim2.fromOffset(34, 34)
+CloseButton.Position = UDim2.new(1, -44, 0.5, -17)
+
+CloseButton.BackgroundColor3 = Color3.fromRGB(55, 35, 30)
+
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 120, 100)
+
+CloseButton.TextSize = 17
+CloseButton.Font = Enum.Font.GothamBold
+
+CloseButton.AutoButtonColor = false
+CloseButton.Parent = Header
+
+Corner(CloseButton, 8)
+
+--==================================================
+-- SUBTITLE
+--==================================================
+
+local Subtitle = Instance.new("TextLabel")
+
+Subtitle.Size = UDim2.new(1, -36, 0, 25)
+Subtitle.Position = UDim2.fromOffset(18, 69)
+
+Subtitle.BackgroundTransparency = 1
+
+Subtitle.Text = "SCRIPT LIBRARY"
+Subtitle.TextColor3 = Gold
+
+Subtitle.TextSize = 12
+Subtitle.Font = Enum.Font.GothamBold
+
+Subtitle.TextXAlignment = Enum.TextXAlignment.Left
+
+Subtitle.Parent = Main
+
+--==================================================
+-- SCRIPT LIST
+--==================================================
+
+local ScriptList = Instance.new("ScrollingFrame")
+
+ScriptList.Name = "ScriptList"
+
+ScriptList.Size = UDim2.new(1, -36, 1, -125)
+ScriptList.Position = UDim2.fromOffset(18, 103)
+
+ScriptList.BackgroundColor3 = Panel
+ScriptList.BorderSizePixel = 0
+
+ScriptList.ScrollBarThickness = 4
+ScriptList.ScrollBarImageColor3 = Gold
+
+ScriptList.CanvasSize = UDim2.new(0, 0, 0, 0)
+ScriptList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+
+ScriptList.Parent = Main
+
+Corner(ScriptList, 8)
+Stroke(ScriptList, Color3.fromRGB(85, 72, 40), 1)
+
+local ListLayout = Instance.new("UIListLayout")
+
+ListLayout.Padding = UDim.new(0, 8)
+ListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+ListLayout.Parent = ScriptList
+
+local ListPadding = Instance.new("UIPadding")
+
+ListPadding.PaddingTop = UDim.new(0, 10)
+ListPadding.PaddingBottom = UDim.new(0, 10)
+ListPadding.PaddingLeft = UDim.new(0, 10)
+ListPadding.PaddingRight = UDim.new(0, 10)
+
+ListPadding.Parent = ScriptList
+
+--==================================================
+-- MODULE CONTROL
+--==================================================
+
+local function StopModule(moduleName)
+    local cleanup = RunningModules[moduleName]
+
+    if not cleanup then
+        return
+    end
+
+    RunningModules[moduleName] = nil
+
+    if typeof(cleanup) == "function" then
+        local success, err = pcall(cleanup)
+
+        if not success then
+            warn("[Alter Hub] Stop error:", err)
+        end
+    end
+end
+
+local function RunModule(moduleName)
+    local moduleFunction = Modules[moduleName]
+
+    if typeof(moduleFunction) ~= "function" then
+        warn("[Alter Hub] Module unavailable:", moduleName)
+        return false
+    end
+
+    if RunningModules[moduleName] then
+        StopModule(moduleName)
+        return false
+    end
+
+    local success, result = pcall(moduleFunction)
+
+    if not success then
+        warn("[Alter Hub] Module error:", result)
+        return false
+    end
+
+    if typeof(result) == "function" then
+        RunningModules[moduleName] = result
+    else
+        RunningModules[moduleName] = function()
+        end
+    end
+
+    return true
+end
+
+--==================================================
+-- CREATE SCRIPT ROW
+--==================================================
+
+local function CreateScriptRow(data, index)
+
+    local Row = Instance.new("Frame")
+
+    Row.Name = "ScriptRow_" .. index
+
+    Row.Size = UDim2.new(1, -2, 0, 58)
+
+    Row.BackgroundColor3 = PanelLight
+    Row.BorderSizePixel = 0
+
+    Row.LayoutOrder = index
+    Row.Parent = ScriptList
+
+    Corner(Row, 8)
+    Stroke(Row, Color3.fromRGB(75, 65, 42), 1)
+
+    local NameLabel = Instance.new("TextLabel")
+
+    NameLabel.Size = UDim2.new(1, -125, 1, 0)
+    NameLabel.Position = UDim2.fromOffset(12, 0)
+
+    NameLabel.BackgroundTransparency = 1
+
+    NameLabel.Text = data.Name
+    NameLabel.TextColor3 = White
+
+    NameLabel.TextSize = 13
+    NameLabel.Font = Enum.Font.GothamBold
+
+    NameLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+    NameLabel.Parent = Row
+
+    local Status = Instance.new("TextLabel")
+
+    Status.Size = UDim2.fromOffset(65, 20)
+    Status.Position = UDim2.new(1, -185, 0.5, -10)
+
+    Status.BackgroundTransparency = 1
+
+    Status.Text = data.Module and "READY" or "EMPTY"
+
+    Status.TextColor3 = data.Module and Green or Gray
+
+    Status.TextSize = 10
+    Status.Font = Enum.Font.GothamBold
+
+    Status.Parent = Row
+
+    local RunButton = Instance.new("TextButton")
+
+    RunButton.Size = UDim2.fromOffset(65, 32)
+    RunButton.Position = UDim2.new(1, -75, 0.5, -16)
+
+    RunButton.BackgroundColor3 = data.Module
+        and Color3.fromRGB(90, 68, 25)
+        or Color3.fromRGB(50, 50, 55)
+
+    RunButton.Text = data.Module and "RUN" or "EMPTY"
+
+    RunButton.TextColor3 = data.Module and LightGold or Gray
+
+    RunButton.TextSize = 11
+    RunButton.Font = Enum.Font.GothamBold
+
+    RunButton.AutoButtonColor = false
+
+    RunButton.Parent = Row
+
+    Corner(RunButton, 6)
+
+    RunButton.Activated:Connect(function()
+
+        if not data.Module then
+            return
+        end
+
+        local moduleName = data.Module
+
+        if RunningModules[moduleName] then
+
+            StopModule(moduleName)
+
+            RunButton.Text = "RUN"
+            Status.Text = "READY"
+
+        else
+
+            local success = RunModule(moduleName)
+
+            if success then
+                RunButton.Text = "STOP"
+                Status.Text = "RUNNING"
+            end
+
+        end
+
+    end)
+
+    return Row
+end
+
+--==================================================
+-- BUILD SCRIPT LIST
+--==================================================
+
+for index, data in ipairs(Database) do
+    CreateScriptRow(data, index)
+end
+
+--==================================================
+-- FOOTER
+--==================================================
+
+local Footer = Instance.new("TextLabel")
+
+Footer.Size = UDim2.new(1, -36, 0, 18)
+Footer.Position = UDim2.new(0, 18, 1, -22)
+
+Footer.BackgroundTransparency = 1
+
+Footer.Text = "ALTER HUB  •  " .. Config.Version
+
+Footer.TextColor3 = Gray
+Footer.TextSize = 10
+
+Footer.Font = Enum.Font.GothamMedium
+
+Footer.TextXAlignment = Enum.TextXAlignment.Left
+
+Footer.Parent = Main
+
+--==================================================
+-- OPEN / CLOSE MENU
+--==================================================
+
+local function SetMainVisible(state)
+
+    MainVisible = state
+
+    if state then
+
+        Main.Visible = true
+        Main.BackgroundTransparency = 1
+
+        CreateTween(
+            Main,
+            {BackgroundTransparency = 0},
+            0.2
+        )
+
+    else
+
+        CreateTween(
+            Main,
+            {BackgroundTransparency = 1},
+            0.15
+        )
+
+        task.delay(0.16, function()
+            if Main and Main.Parent and not MainVisible then
+                Main.Visible = false
+            end
+        end)
+
+    end
+end
+
+CloseButton.Activated:Connect(function()
+    SetMainVisible(false)
+end)
+
+--==================================================
+-- FLOATING BUTTON DRAG
+--==================================================
+
+local dragging = false
+local dragInput = nil
+
+local dragStart = nil
+local startPosition = nil
+
+local wasDragged = false
+
+Toggle.InputBegan:Connect(function(input)
+
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        dragging = true
+        wasDragged = false
+
+        dragStart = input.Position
+        startPosition = Toggle.Position
+
+        input.Changed:Connect(function()
+
+            if input.UserInputState == Enum.UserInputState.End then
+
+                dragging = false
+
+                task.delay(0.25, function()
+                    wasDragged = false
+                end)
+
+            end
+
+        end)
+
+    end
+
+end)
+
+Toggle.InputChanged:Connect(function(input)
+
+    if input.UserInputType == Enum.UserInputType.MouseMovement
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        dragInput = input
+
+    end
+
+end)
+
+TrackConnection(UserInputService.InputChanged:Connect(function(input)
+
+    if not dragging or input ~= dragInput then
+        return
+    end
+
+    local delta = input.Position - dragStart
+
+    if math.abs(delta.X) > 5 or math.abs(delta.Y) > 5 then
+        wasDragged = true
+    end
+
+    Toggle.Position = UDim2.new(
+        startPosition.X.Scale,
+        startPosition.X.Offset + delta.X,
+
+        startPosition.Y.Scale,
+        startPosition.Y.Offset + delta.Y
+    )
+
+end))
+
+--==================================================
+-- FLOATING BUTTON ACTION
+--==================================================
+
+Toggle.Activated:Connect(function()
+
+    if wasDragged then
+        return
+    end
+
+    SetMainVisible(not MainVisible)
+
+end)
+
+--==================================================
+-- HOVER EFFECT
+--==================================================
+
+Toggle.MouseEnter:Connect(function()
+
+    CreateTween(
+        Toggle,
+        {Size = UDim2.fromOffset(
+            Config.ToggleSize + 4,
+            Config.ToggleSize + 4
+        )},
+        0.15
+    )
+
+end)
+
+Toggle.MouseLeave:Connect(function()
+
+    CreateTween(
+        Toggle,
+        {Size = UDim2.fromOffset(
+            Config.ToggleSize,
+            Config.ToggleSize
+        )},
+        0.15
+    )
+
+end)
+
+--==================================================
+-- SHUTDOWN
+--==================================================
+
+local function Shutdown()
+
+    if IsDestroyed then
+        return
+    end
+
+    IsDestroyed = true
+
+    for moduleName in pairs(RunningModules) do
+        StopModule(moduleName)
+    end
+
+    for _, connection in ipairs(Connections) do
+        if connection.Connected then
+            connection:Disconnect()
+        end
+    end
+
+    Connections = {}
+
+    if GUI then
+        GUI:Destroy()
+    end
+
+end
+
+--==================================================
+-- INITIALIZATION
+--==================================================
+
+print("--------------------------------")
+print("[Alter Hub] Loaded successfully")
+print("[Alter Hub] Version:", Config.Version)
+print("[Alter Hub] Slots:", #Database)
+print("--------------------------------")
