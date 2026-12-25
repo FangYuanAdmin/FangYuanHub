@@ -41,7 +41,7 @@ local function cleanupOldGuis()
     end)
 
     for _, container in ipairs(containers) do
-        for _, name in ipairs({"NullUI", "SkidHubToggleGui", "KuzanToggleGui", "KuzanCommunity_SkidUI"}) do
+        for _, name in ipairs({"NullUI", "SkidHubToggleGui", "AlterToggleGui", "AlterCommunity_SkidUI"}) do
             pcall(function()
                 local old = container:FindFirstChild(name)
                 if old then old:Destroy() end
@@ -67,8 +67,8 @@ local GAME_UNIVERSE_ICONS = {
     JujutsuShenanigans = "rbxthumb://type=GameIcon&id=3508322461&w=150&h=150"
 }
 
--- Logo Kuzan Hub chìm cỡ lớn (nhúng trực tiếp Base64 chuẩn nét, không bao giờ hết hạn link)
-local KUZAN_WATERMARK_B64 = [[
+-- Logo Alter Hub chìm cỡ lớn (nhúng trực tiếp Base64 chuẩn nét, không bao giờ hết hạn link)
+local ALTER_WATERMARK_B64 = [[
 /9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAcFBQYFBAcGBQYIBwcIChELCgkJChUPEAwRGBUaGRgVGBcbHichGx0lHRcYIi4iJSgpKywrGiAvMy8qMicqKyr/
 2wBDAQcICAoJChQLCxQqHBgcKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKioqKir/wAARCAHMAcwDASIAAhEBAxEB/8QA
 HwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkK
@@ -386,8 +386,8 @@ local ASSETS = {
     SpeedKeyboard      = GAME_UNIVERSE_ICONS.SpeedKeyboard,
     Brookhaven         = GAME_UNIVERSE_ICONS.Brookhaven,
     JujutsuShenanigans = GAME_UNIVERSE_ICONS.JujutsuShenanigans,
-    KuzanToggle        = embeddedWatermark ~= "" and embeddedWatermark or "rbxassetid://138181050728971",
-    KuzanWatermark     = embeddedWatermark ~= "" and embeddedWatermark or "rbxassetid://138181050728971",
+    AlterToggle        = embeddedWatermark ~= "" and embeddedWatermark or "rbxassetid://138181050728971",
+    AlterWatermark     = embeddedWatermark ~= "" and embeddedWatermark or "rbxassetid://138181050728971",
     Settings           = "rbxassetid://138181050728971"
 }
 
@@ -408,7 +408,7 @@ task.spawn(function()
 end)
 
 -- Cài đặt Logo Kuzan Hub làm logo mặc định cho SkidUI trước khi nạp thư viện
-getgenv().SkidHubLogoAsset = ASSETS.KuzanToggle
+getgenv().SkidHubLogoAsset = ASSETS.AlterToggle
 
 --// 3. TẢI & TUỲ BIẾN THƯ VIỆN SKIDUI SANG TÔNG ĐEN CHỦ ĐẠO + CỬA SỔ LỚN HƠN
 local SkidUI = nil
@@ -509,7 +509,7 @@ if not SkidUI then
 end
 
 if not SkidUI then
-    warn("[Kuzan Hub v1.1] Không thể tải thư viện SkidUI (skiuidep.lua)! Vui lòng kiểm tra lại kết nối mạng.")
+    warn("[Alter Hub v1.1] Không thể tải thư viện SkidUI (skiuidep.lua)! Vui lòng kiểm tra lại kết nối mạng.")
     return
 end
 
@@ -533,14 +533,14 @@ local function notify(title: string, desc: string, duration: number?)
 end
 
 -- Link Server Discord chính thức
-local DISCORD_INVITE = "https://discord.com/invite/bcEhyGPgay"
+local DISCORD_INVITE = ""
 
 local function copyDiscord(showNoti)
     local copyFn = setclipboard or toclipboard or (Clipboard and Clipboard.set)
     if copyFn then
         pcall(function() copyFn(DISCORD_INVITE) end)
         if showNoti then
-            notify("Discord", "Đã sao chép link Server Discord vào bộ nhớ tạm!", 3)
+            notify("Discord", "Tam chua co discord", 3)
         end
     end
 end
@@ -555,7 +555,7 @@ local rawWin = nil
 local mainGui = nil
 local autoCloseUI = true
 
-local function hideKuzanHub()
+local function hideAlterHub()
     pcall(function()
         if rawWin and rawWin.Close and rawWin._state == "open" then
             rawWin:Close()
@@ -575,7 +575,7 @@ local function executeScript(code: string, scriptName: string)
     end
 
     if autoCloseUI then
-        hideKuzanHub()
+        hideAlterHub()
     end
 
     notify("Đang chạy", "Đang khởi chạy " .. scriptName .. "... (Chạm Logo hoặc nhấn Ctrl để mở lại)", 3.5)
